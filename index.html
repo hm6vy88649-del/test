@@ -75,8 +75,39 @@
 @media(max-width:550px){#result{padding:16px;border-radius:18px}.result-hero{padding:19px 17px}.result-hero-main{gap:7px}.report-section{padding:18px 0 16px}.report-section h2{font-size:18px}.preference-grid{grid-template-columns:1fr;gap:10px}#result .score{grid-template-columns:minmax(95px,110px) minmax(35px,1fr) 35px;gap:7px;font-size:12px}.rank-card{padding:12px}.rank-meta{gap:5px}.result-actions button{font-size:14px;padding:10px 8px}}
 @media print{body{background:#fff}.wrap{max-width:none;padding:0;margin:0}#result{margin:0;max-width:none;padding:0;border:0;box-shadow:none}.result-actions{display:none}.rank-card,.preference-card,.score,.report-quote{break-inside:avoid}.result-hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}.report-section{break-inside:auto}}
 
+
+/* Shared access code screen: casual client-side access gate. */
+#access-gate{max-width:460px;margin:clamp(28px,9vh,100px) auto 24px;padding:32px 28px;border-radius:24px;box-shadow:0 16px 52px rgba(29,65,102,.09)}
+#access-gate .welcome-brand{margin-bottom:26px}
+#access-gate .gate-icon{width:52px;height:52px;margin:0 auto 17px;display:grid;place-items:center;border-radius:16px;background:#eaf3fb;color:#205c96}
+#access-gate h1{margin:0 0 10px;text-align:center;font-size:27px;color:#102f53}
+.gate-desc{margin:0 0 26px;text-align:center;color:#577089;font-size:14px}
+#access-form label{display:block;margin-bottom:7px;font-size:14px;font-weight:650;color:#203447}
+#access-code{display:block;width:100%;min-height:52px;padding:12px 14px;border:1px solid #c8d9e8;border-radius:12px;background:#f8fbff;color:#173b5d;font:inherit;font-size:16px;letter-spacing:.05em}
+#access-code:focus{outline:3px solid #c2def7;outline-offset:1px;border-color:#356b91}
+#access-code[aria-invalid="true"]{border-color:#b44236}
+#access-message{min-height:22px;margin:7px 0 11px;font-size:13px;color:#b44236}
+#access-submit{width:100%;min-height:52px;background:#205c96;border-radius:12px;font-size:16px;font-weight:700}
+#access-submit:hover{background:#194c7d}
+#access-submit:focus-visible{outline:3px solid #9ac8f4;outline-offset:3px}
+@media(max-width:550px){#access-gate{margin:30px auto 16px;padding:25px 19px;border-radius:20px}}
+
 </style></head><body><div class="wrap">
-<section class="card" id="intro" aria-label="测评欢迎页">
+<section class="card" id="access-gate" aria-labelledby="gate-heading">
+<header class="welcome-brand">测评空间</header>
+<div class="gate-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg></div>
+<h1 id="gate-heading">输入兑换码</h1>
+<p class="gate-desc">你的天选城市 · 验证后即可开始测评</p>
+<form id="access-form" novalidate>
+<label for="access-code">兑换码</label>
+<input id="access-code" type="text" placeholder="请输入兑换码" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" aria-describedby="access-message" required>
+<p id="access-message" role="status" aria-live="polite"></p>
+<button id="access-submit" type="submit">验证并进入测评</button>
+</form>
+<noscript><p class="note">请启用浏览器 JavaScript 后重新打开此页面。</p></noscript>
+</section>
+
+<section class="card hidden" id="intro" aria-label="测评欢迎页">
 <header class="welcome-brand">测评空间</header>
 <img class="welcome-hero" src="./assets/city-hero.jpg" alt="城市滨水公园、江面与现代都市天际线（AI生成的示意图）" width="1400" height="788" fetchpriority="high">
 <div class="welcome-copy"><h1 class="welcome-title">你的天选城市</h1><p class="welcome-subtitle">从生活方式出发，寻找与你偏好相近的城市</p></div>
@@ -102,10 +133,54 @@
 <div class="result-actions"><button type="button" onclick="location.reload()" class="result-retry">重新测试</button><button type="button" onclick="window.print()">打印 / 保存报告</button></div>
 </section></div>
 <script>
+
+/* GitHub Pages is static; this is a casual gate, not secure authentication.
+   The code is checked against its SHA-256 digest to avoid including plaintext. */
+let accessGranted=false;
+const accessDigest="691f5fdf0ada10626a0aec8ec8570221275e7eb1c17c1f8871df27380661db62";
+const accessForm=document.getElementById("access-form");
+const accessInput=document.getElementById("access-code");
+const accessMessage=document.getElementById("access-message");
+const accessSubmit=document.getElementById("access-submit");
+accessInput.addEventListener("input",()=>{
+  accessInput.removeAttribute("aria-invalid");
+  accessMessage.textContent="";
+});
+accessForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(accessGranted||accessSubmit.disabled)return;
+  const entered=accessInput.value.trim().toUpperCase();
+  if(!entered){accessInput.setAttribute("aria-invalid","true");accessMessage.textContent="请输入兑换码。";accessInput.focus();return;}
+  accessSubmit.disabled=true;
+  accessSubmit.textContent="正在验证…";
+  try{
+    const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(entered));
+    const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+    if(digest!==accessDigest){
+      accessInput.setAttribute("aria-invalid","true");
+      accessMessage.textContent="兑换码不正确，请检查后重试。";
+      accessInput.focus();
+      return;
+    }
+    accessGranted=true;
+    accessInput.value="";
+    accessMessage.textContent="";
+    document.getElementById("access-gate").classList.add("hidden");
+    document.getElementById("intro").classList.remove("hidden");
+    window.scrollTo(0,0);
+    document.querySelector("#intro .welcome-start").focus({preventScroll:true});
+  }catch(error){
+    accessMessage.textContent="暂时无法验证，请使用支持 HTTPS 的新版浏览器重试。";
+  }finally{
+    accessSubmit.disabled=false;
+    accessSubmit.textContent="验证并进入测评";
+  }
+});
+
 const Q=[{"id": "QF001", "dim": "五行偏好", "stem": "如果让你选择一种最理想的生活环境，你会选择？", "opts": ["环境舒适、生活稳定，有熟悉的归属感。", "临江靠海、视野开阔，生活自由灵活。", "阳光充足、城市繁华，生活充满活力。", "城市整洁、设施完善，生活高效有序。", "山林环绕、绿树成荫，能够亲近自然。"], "elements": ["土", "水", "火", "金", "木"]}, {"id": "QF002", "dim": "五行偏好", "stem": "当你面对一个全新的机会时，你更倾向于？", "opts": ["分析利弊、制定规则，确保事情可控。", "主动探索未知领域，尝试新的可能。", "保持开放，边尝试边调整方向。", "先考虑长期稳定性，再决定是否参与。", "迅速行动，抓住机会，不想错过。"], "elements": ["金", "木", "水", "土", "火"]}, {"id": "QF003", "dim": "五行偏好", "stem": "你最向往哪种日常生活状态？", "opts": ["生活丰富多彩，充满热情和新鲜感。", "目标清晰，安排合理，效率很高。", "每天都能学习新东西，不断成长。", "不被固定计划束缚，拥有充分自由。", "工作生活平衡，安稳舒适。"], "elements": ["火", "金", "木", "水", "土"]}, {"id": "QF004", "dim": "五行偏好", "stem": "你更喜欢怎样的社交环境？", "opts": ["自然随性，不喜欢过多社交限制。", "熟悉的小圈子，关系稳定可靠。", "高质量、有边界、有明确价值的交流。", "与志同道合的人一起学习、成长。", "热闹的聚会，喜欢表达和交流。"], "elements": ["水", "土", "金", "木", "火"]}, {"id": "QF005", "dim": "五行偏好", "stem": "如果未来可以重新选择生活方式，你最希望改变什么？", "opts": ["获得更多成长和探索的机会。", "拥有更稳定、更舒适的生活。", "获得更多自由，体验不同的人生。", "让生活更精彩、更有激情。", "让生活更有秩序、更高效。"], "elements": ["木", "土", "水", "火", "金"]}, {"id": "Q001", "dim": "D01", "stem": "如果可以自由安排一个普通工作日，你更希望它是什么节奏？", "opts": ["行程紧凑，事情多但效率高", "工作与休息安排均衡", "留出充足空白，不喜欢被安排满", "根据当天状态灵活调整"]}, {"id": "Q002", "dim": "D01", "stem": "周末突然空出一天，你更愿意怎么安排？", "opts": ["参加城市活动，体验新鲜事物", "安排一项活动，再留些休息时间", "在家或附近慢慢度过", "临时决定，走到哪里算哪里"]}, {"id": "Q003", "dim": "D01", "stem": "面对需要排队、预约的热门活动，你通常会？", "opts": ["愿意提前规划，尽量提高效率", "如果值得，会提前安排", "更倾向选择人少、不赶时间的替代方案", "看当天心情，不想被计划束缚"]}, {"id": "Q004", "dim": "D01", "stem": "你更喜欢哪种日常通勤体验？", "opts": ["交通选择多、通勤速度快", "通勤时间适中且较稳定", "距离近、沿途舒适更重要", "路线灵活，可以按需变化"]}, {"id": "Q005", "dim": "D02", "stem": "选择长期工作的城市时，你最优先考虑什么？", "opts": ["行业集中、岗位选择多", "机会与生活质量兼顾", "工作稳定且生活成本可控", "工作方式灵活，地点限制少"]}, {"id": "Q006", "dim": "D02", "stem": "如果有机会换一份工作，你更愿意尝试？", "opts": ["进入发展快、竞争强的行业平台", "选择成熟行业中的成长岗位", "选择节奏稳定、边界清晰的岗位", "尝试项目制、远程或多元工作"]}, {"id": "Q007", "dim": "D02", "stem": "你希望身边的职业社群是什么样？", "opts": ["专业人才密集，交流和竞争活跃", "行业多元，容易找到合作伙伴", "规模适中，关系稳定", "线上线下皆可，不依赖本地圈子"]}, {"id": "Q008", "dim": "D02", "stem": "面对职业发展与生活成本的权衡，你通常会？", "opts": ["愿意为更大的发展空间承担较高成本", "在发展机会和成本之间寻找平衡", "优先控制成本，保持生活余裕", "优先考虑自由度和个人安排"]}, {"id": "Q009", "dim": "D03", "stem": "你最舒适的日常气候更接近哪一种？", "opts": ["四季变化明显", "温暖、日照较充足", "凉爽、相对干燥", "温暖湿润、绿意充足"]}, {"id": "Q010", "dim": "D03", "stem": "夏季天气持续闷热时，你通常更希望？", "opts": ["有明显季节变化，期待凉爽季节", "阳光充足但最好不太潮湿", "整体偏凉爽，避开长时间高温", "温暖湿润也可以，重视绿植环境"]}, {"id": "Q011", "dim": "D03", "stem": "冬季生活环境，你更能接受哪一种？", "opts": ["有冬季感，冷暖季节分明", "冬天温和、日照较多", "偏凉但干爽，室内舒适即可", "冬季不太寒冷，湿润一些也能接受"]}, {"id": "Q012", "dim": "D03", "stem": "你对降雨和湿度的偏好是？", "opts": ["四季不同，变化自然", "更喜欢晴天多、空气相对干爽", "偏好凉爽，不太在意降雨", "能接受湿润多雨，喜欢植物繁茂"]}, {"id": "Q013", "dim": "D04", "stem": "理想的邻里与社交环境是？", "opts": ["活动丰富，认识新朋友的机会多", "有社交活动，也能保留私人时间", "安静、有边界，熟悉的人不必太多", "松弛随意，想参与时再加入"]}, {"id": "Q014", "dim": "D04", "stem": "搬到新城市后，你更可能怎样建立生活圈？", "opts": ["主动参加活动，快速认识人", "通过工作、兴趣活动逐步认识", "先独立熟悉环境，再慢慢建立关系", "线上联系为主，线下随缘"]}, {"id": "Q015", "dim": "D04", "stem": "你对公共空间人流密度的感受更接近？", "opts": ["热闹有活力，会让我觉得城市有能量", "适度热闹，设施方便就好", "人少安静，体验更舒服", "不同场景都可以，最好选择多样"]}, {"id": "Q016", "dim": "D04", "stem": "你更喜欢哪种社区活动？", "opts": ["大型节庆、演出和社交聚会", "市集、兴趣社群和小型活动", "邻里散步、安静的公共空间", "不固定活动，保留自由选择"]}, {"id": "Q017", "dim": "D05", "stem": "闲暇时，你最愿意参加哪类城市活动？", "opts": ["新潮展览、设计活动和大型演出", "博物馆、音乐节与多元文化活动", "历史街区、地方传统和人文体验", "独立书店、小型市集和在地探索"]}, {"id": "Q018", "dim": "D05", "stem": "你更容易被哪种城市气质吸引？", "opts": ["现代、国际化、不断更新", "多元包容、文化资源丰富", "历史底蕴深厚、生活有烟火气", "小而有特色、创意氛围浓"]}, {"id": "Q019", "dim": "D05", "stem": "旅行或生活中，你通常会优先寻找？", "opts": ["新地标、热门活动和新鲜体验", "艺术空间、演出和文化场馆", "古迹、地方文化和传统街区", "独立空间、手作店和本地小众体验"]}, {"id": "Q020", "dim": "D05", "stem": "你希望城市文化生活的丰富程度是？", "opts": ["选择越多越好，常有新活动", "有稳定且多元的文化供给", "有代表性的本地文化就足够", "规模不重要，独特性更重要"]}, {"id": "Q021", "dim": "D06", "stem": "如果住处附近有一处自然空间，你最希望它是？", "opts": ["大型城市公园和绿道", "湖泊、河流或滨水步道", "山地、森林或郊野步道", "海岸、海岛或开阔水域"]}, {"id": "Q022", "dim": "D06", "stem": "休息日外出，你最想去哪里？", "opts": ["城市公园、绿道或运动场地", "湖边、河边或湿地", "山林、峡谷或乡野", "海边、岛屿或沙滩"]}, {"id": "Q023", "dim": "D06", "stem": "你希望自然环境在日常生活中扮演什么角色？", "opts": ["方便散步运动即可，不必太远", "水岸空间能让我放松", "希望常有机会接触山林户外", "希望能经常看到海或开阔水面"]}, {"id": "Q024", "dim": "D06", "stem": "规划一次短途户外活动，你通常会选？", "opts": ["城市绿道骑行或公园慢跑", "湖畔漫步或沿河骑行", "徒步、露营或森林步道", "海边散步、看日落或水上活动"]}],C=[{"name": "北京", "scores": [4, 5, 2, 4, 5, 3], "fiveElement": "土", "fiveElementSub": "金", "fiveElementNote": "北方都城、山地与厚重城市意象"}, {"name": "上海", "scores": [5, 5, 3, 4, 5, 3], "fiveElement": "水", "fiveElementSub": "金", "fiveElementNote": "江海港口与流动性意象"}, {"name": "广州", "scores": [4, 5, 4, 4, 4, 3], "fiveElement": "火", "fiveElementSub": "木", "fiveElementNote": "南方温热气候与商贸活力意象"}, {"name": "深圳", "scores": [5, 5, 4, 4, 4, 3], "fiveElement": "火", "fiveElementSub": "金", "fiveElementNote": "南方热度与现代科技产业意象"}, {"name": "杭州", "scores": [3, 4, 3, 3, 5, 4], "fiveElement": "木", "fiveElementSub": "水", "fiveElementNote": "湖山植被与水系意象"}, {"name": "成都", "scores": [2, 4, 3, 4, 5, 4], "fiveElement": "土", "fiveElementSub": "木", "fiveElementNote": "盆地地貌与平和生活意象"}, {"name": "重庆", "scores": [3, 4, 3, 4, 4, 4], "fiveElement": "火", "fiveElementSub": "水", "fiveElementNote": "山城地形、湿热气候与江河意象"}, {"name": "南京", "scores": [3, 4, 2, 3, 5, 3], "fiveElement": "木", "fiveElementSub": "火", "fiveElementNote": "山水城林与历史文化意象"}, {"name": "武汉", "scores": [4, 4, 2, 4, 4, 3], "fiveElement": "水", "fiveElementSub": "火", "fiveElementNote": "江湖水网与夏季炎热意象"}, {"name": "西安", "scores": [3, 4, 2, 3, 5, 3], "fiveElement": "土", "fiveElementSub": "金", "fiveElementNote": "黄土高原地缘与历史都城意象"}, {"name": "苏州", "scores": [3, 4, 3, 3, 4, 3], "fiveElement": "水", "fiveElementSub": "木", "fiveElementNote": "水网园林与江南植被意象"}, {"name": "天津", "scores": [3, 4, 2, 3, 4, 3], "fiveElement": "水", "fiveElementSub": "金", "fiveElementNote": "海河、港口与北方工业城市意象"}, {"name": "长沙", "scores": [4, 4, 3, 4, 4, 3], "fiveElement": "火", "fiveElementSub": "木", "fiveElementNote": "南方热度与文化活力意象"}, {"name": "郑州", "scores": [4, 4, 2, 3, 3, 2], "fiveElement": "土", "fiveElementSub": "金", "fiveElementNote": "中原腹地与交通枢纽意象"}, {"name": "东莞", "scores": [4, 4, 4, 3, 3, 3], "fiveElement": "金", "fiveElementSub": "火", "fiveElementNote": "制造业与珠三角气候意象"}, {"name": "大理", "scores": [2, 2, 4, 2, 4, 5], "fiveElement": "木", "fiveElementSub": "水", "fiveElementNote": "苍山洱海与自然山水意象"}, {"name": "昆明", "scores": [2, 3, 4, 3, 4, 4], "fiveElement": "木", "fiveElementSub": "土", "fiveElementNote": "高原植被与高原地貌意象"}, {"name": "厦门", "scores": [3, 3, 4, 3, 4, 5], "fiveElement": "水", "fiveElementSub": "木", "fiveElementNote": "海岛海湾与滨海绿化意象"}, {"name": "珠海", "scores": [2, 3, 4, 2, 3, 5], "fiveElement": "水", "fiveElementSub": "木", "fiveElementNote": "滨海岛屿与绿化环境意象"}, {"name": "青岛", "scores": [3, 4, 2, 3, 4, 5], "fiveElement": "金", "fiveElementSub": "水", "fiveElementNote": "海港、海岸与北方城市意象"}, {"name": "三亚", "scores": [2, 2, 5, 2, 3, 5], "fiveElement": "火", "fiveElementSub": "水", "fiveElementNote": "热带阳光与海洋意象"}, {"name": "丽江", "scores": [2, 2, 3, 2, 4, 5], "fiveElement": "木", "fiveElementSub": "水", "fiveElementNote": "山地、植被与水系意象"}, {"name": "泉州", "scores": [2, 3, 4, 3, 5, 3], "fiveElement": "火", "fiveElementSub": "水", "fiveElementNote": "闽南海洋商贸与温暖气候意象"}, {"name": "扬州", "scores": [2, 2, 2, 2, 4, 3], "fiveElement": "水", "fiveElementSub": "木", "fiveElementNote": "运河水系与园林文化意象"}, {"name": "福州", "scores": [3, 3, 4, 3, 4, 4], "fiveElement": "木", "fiveElementSub": "火", "fiveElementNote": "山地植被与温暖湿润气候意象"}, {"name": "宁波", "scores": [3, 4, 3, 3, 4, 4], "fiveElement": "水", "fiveElementSub": "金", "fiveElementNote": "港口海洋与制造业意象"}, {"name": "无锡", "scores": [3, 3, 3, 3, 4, 4], "fiveElement": "水", "fiveElementSub": "金", "fiveElementNote": "太湖水域与现代制造业意象"}, {"name": "南宁", "scores": [2, 3, 4, 3, 3, 4], "fiveElement": "木", "fiveElementSub": "火", "fiveElementNote": "南方绿化与温暖气候意象"}, {"name": "贵阳", "scores": [2, 3, 3, 3, 3, 4], "fiveElement": "木", "fiveElementSub": "土", "fiveElementNote": "山地森林与高原地貌意象"}, {"name": "海口", "scores": [2, 2, 5, 2, 3, 5], "fiveElement": "火", "fiveElementSub": "水", "fiveElementNote": "热带阳光与海岛海洋意象"}],D=[{"id": "D01", "name": "生活节奏"}, {"id": "D02", "name": "职业发展"}, {"id": "D03", "name": "气候环境"}, {"id": "D04", "name": "社交氛围"}, {"id": "D05", "name": "文化体验"}, {"id": "D06", "name": "自然偏好"}];let ans=Array(Q.length).fill(null),i=0;
 const elNames=["木","火","土","金","水"];
 const elDesc={"木":"生长探索型","火":"热情活力型","土":"稳定沉淀型","金":"秩序理性型","水":"自由流动型"};
-function start(){document.getElementById('intro').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');draw()}
+function start(){if(!accessGranted)return;document.getElementById('intro').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');draw()}
 function draw(){let q=Q[i];document.getElementById('counter').textContent=`第 ${i+1} / ${Q.length} 题`;document.getElementById('stem').textContent=q.stem;document.getElementById('bar').style.width=((i+1)/Q.length*100)+'%';let box=document.getElementById('opts');box.innerHTML='';q.opts.forEach((v,j)=>{let b=document.createElement('button');b.className='opt'+(ans[i]===j?' sel':'');b.textContent='ABCDE'[j]+' · '+v;b.onclick=()=>{ans[i]=j;draw()};box.appendChild(b)});document.getElementById('prev').disabled=i===0;document.getElementById('next').textContent=i===Q.length-1?'生成报告':'下一题';document.getElementById('next').disabled=ans[i]===null}
 function move(n){if(n===1&&i===Q.length-1){resultPage();return}i=Math.max(0,Math.min(Q.length-1,i+n));draw()}
 function resultPage(){
