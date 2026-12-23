@@ -1,8 +1,41 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>你的天选城市｜五行偏好版 V2.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#203447;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65}.wrap{max-width:850px;margin:30px auto;padding:0 16px}.card{background:#fff;border:1px solid #dce6ed;border-radius:18px;padding:26px;margin:16px 0;box-shadow:0 8px 28px #18364b0a}h1{font-size:29px;line-height:1.3}.muted{color:#71808c}.pill{display:inline-block;background:#edf4f8;color:#356b91;padding:4px 11px;border-radius:20px;font-size:13px;margin:3px}button{border:0;border-radius:10px;padding:12px 18px;background:#356b91;color:white;font-size:15px;cursor:pointer}button:disabled{opacity:.4}.opt{display:block;width:100%;text-align:left;background:white;color:#203447;border:1px solid #dce6ed;margin:9px 0;padding:13px}.opt.sel{border:2px solid #356b91;background:#f0f6fa}.progress{height:7px;background:#e8eef2;border-radius:8px;margin:16px 0;overflow:hidden}.bar{height:100%;background:#356b91}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.note{background:#fff8e9;border:1px solid #f0dfb9;border-radius:11px;padding:13px;font-size:13px}.hidden{display:none}.score{display:grid;grid-template-columns:115px 1fr 42px;gap:10px;align-items:center;margin:12px 0}.track{height:9px;background:#edf1f4;border-radius:9px;overflow:hidden}.fill{height:100%;background:#5d8ead}.city{border:1px solid #dce6ed;border-radius:12px;padding:14px;margin:10px 0}footer{text-align:center;color:#71808c;font-size:12px;padding:20px}@media(max-width:550px){.card{padding:19px}h1{font-size:24px}.score{grid-template-columns:90px 1fr 32px}}
+
+/* Public welcome screen: visual redesign only; the quiz and scoring code is unchanged. */
+#intro{max-width:740px;margin:0 auto 16px;padding:28px;border-radius:26px;background:#fff;box-shadow:0 16px 52px rgba(29,65,102,.09);color:#142d46}
+.welcome-brand{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 23px;color:#183b60;letter-spacing:.1em;font-weight:700;font-size:16px}
+.welcome-brand::before,.welcome-brand::after{content:"";height:1px;width:58px;background:linear-gradient(90deg,transparent,#8fb3d6)}
+.welcome-brand::after{background:linear-gradient(90deg,#8fb3d6,transparent)}
+.welcome-hero{display:block;width:100%;height:auto;aspect-ratio:16 / 9;object-fit:cover;border-radius:18px;background:#deedf7}
+.welcome-copy{text-align:center;margin:24px 0 20px}
+#intro .welcome-title{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:clamp(31px,6.4vw,47px);font-weight:800;letter-spacing:-.035em;line-height:1.2;margin:0 0 11px;color:#102f53}
+.welcome-subtitle{margin:0;color:#577089;font-size:clamp(15px,2.5vw,17px);line-height:1.65}
+.welcome-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.welcome-stat{background:#eaf3fb;border:1px solid #dceaf7;border-radius:14px;padding:13px 10px;display:flex;justify-content:center;align-items:baseline;gap:6px;line-height:1.3;color:#194b79;font-size:14px;white-space:nowrap}
+.welcome-stat strong{font-size:27px;font-weight:760;color:#14416c;letter-spacing:-.04em}
+.welcome-description{margin:15px 0 22px;color:#566f85;text-align:center;font-size:14px}
+#intro .welcome-note{margin:0;padding:18px 20px;background:#f0f6fc;border:1px solid #dfeaf5;border-radius:15px;color:#314c65;font-size:14px;line-height:1.75}
+.welcome-note h2{font-size:18px;color:#163c65;margin:0 0 9px;font-weight:700}
+.welcome-note p{margin:0 0 8px}
+.welcome-note p:last-child{margin:0}
+#intro .welcome-start{display:block;width:100%;border-radius:14px;margin-top:24px;padding:15px 20px;background:#205c96;color:#fff;font-size:17px;font-weight:700;letter-spacing:.015em}
+#intro .welcome-start:hover{background:#194c7d}
+#intro .welcome-start:focus-visible{outline:3px solid #9ac8f4;outline-offset:3px}
+.welcome-footer{display:block;text-align:center;margin-top:14px;font-size:12px;color:#677e94}
+@media(max-width:550px){.wrap{margin:12px auto;padding:0 12px}#intro{padding:18px 16px;border-radius:20px}.welcome-brand{margin-bottom:17px;font-size:15px;gap:10px}.welcome-brand::before,.welcome-brand::after{width:43px}.welcome-hero{border-radius:13px}.welcome-copy{margin:20px 0 16px}.welcome-stats{gap:9px;margin:17px 0}.welcome-stat{font-size:13px;gap:4px;padding:13px 7px}.welcome-stat strong{font-size:26px}.welcome-description{font-size:13px;margin:15px 0 18px}#intro .welcome-note{padding:15px;font-size:13px}#intro .welcome-start{margin-top:20px;min-height:52px}}
+
 </style></head><body><div class="wrap">
-<section class="card" id="intro"><span class="pill">原创趣味测评 · V2.1</span><h1>你的天选城市</h1><p>本版本新增5道五行文化意象偏好题，并保留24道城市生活偏好题。完成29道题后，查看个人五行偏好分布与城市TOP3匹配。</p><span class="pill">约6分钟</span><span class="pill">29道单选题</span><span class="pill">五行＋六维偏好</span><div class="note">重要说明：五行部分是基于生活意象选择的趣味文化偏好，不是出生五行、命理旺衰或吉凶判断。城市五行标签为民俗文化创意归类；城市原型分值尚未完成官方数据核验，不能作为真实宜居评价或迁居建议。</div><p><button onclick="start()">开始测试</button></p></section>
+<section class="card" id="intro" aria-label="测评欢迎页">
+<header class="welcome-brand">测评空间</header>
+<img class="welcome-hero" src="./assets/city-hero.jpg" alt="城市滨水公园、江面与现代都市天际线（AI生成的示意图）" width="1400" height="788" fetchpriority="high">
+<div class="welcome-copy"><h1 class="welcome-title">你的天选城市</h1><p class="welcome-subtitle">从生活方式出发，寻找与你偏好相近的城市</p></div>
+<div class="welcome-stats" aria-label="测评题量与预计时间"><div class="welcome-stat"><strong>29</strong><span>道单选题</span></div><div class="welcome-stat"><span>约</span><strong>6</strong><span>分钟</span></div></div>
+<p class="welcome-description">5道五行文化意象题与24道城市生活偏好题，完成后查看你的偏好分布与城市 TOP 3 趣味匹配。</p>
+<div class="welcome-note"><h2>测评须知</h2><p>请选择最符合当下真实感受的选项。</p><p>五行部分是趣味民俗文化意象，不是出生五行、命理旺衰或吉凶判断；城市分值及权重尚未完成官方数据校准，结果不代表科学预测、真实宜居评价或迁居建议。</p></div>
+<button type="button" class="welcome-start" onclick="start()">确认并开始测评</button>
+<span class="welcome-footer">原创趣味测评 · V2.1 · 免费个人体验</span>
+</section>
 <section class="card hidden" id="quiz"><div class="row"><span id="counter" class="muted"></span><span id="dimtag" class="pill"></span></div><div class="progress"><div class="bar" id="bar"></div></div><h2 id="stem"></h2><div id="opts"></div><div class="row"><button id="prev" onclick="move(-1)">上一题</button><button id="next" onclick="move(1)" disabled>下一题</button></div></section>
 <section class="card hidden" id="result"><span class="pill">你的偏好画像</span><h1>测试结果</h1><h2>个人五行偏好分布</h2><div id="five"></div><p id="fiveLabel"></p><h2>六维城市生活偏好</h2><div id="scores"></div><h2>与你偏好相似的城市 TOP 3</h2><div id="cities"></div>
 <h2>你的专属测评总结</h2><div class="city" id="personalSummary"></div>
